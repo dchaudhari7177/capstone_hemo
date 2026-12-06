@@ -135,7 +135,7 @@ vals = [per_seed["Accuracy"].mean(), shuf["Accuracy"].mean(), 0.5]
 bars = ax.bar(["Published protocol\nreal labels", "Published protocol\nRANDOM labels", "What random labels\nshould score"],
               vals, color=["#7f8c8d", "#c0392b", "#2e86c1"])
 for b_, v in zip(bars, vals):
-    ax.text(b_.get_x() + b_.get_width() / 2, v + 0.01, f"{v:.1%}", ha="center", fontweight="bold")
+    ax.text(b_.get_x() + b_.get_width() / 2, v - 0.08, f"{v:.1%}", ha="center", fontweight="bold", color="white", fontsize=12)
 ax.axhline(0.9737, color="k", ls="--", lw=1); ax.text(2.45, 0.975, "paper: 97.37 %", ha="right", va="bottom", fontsize=8)
 ax.set_ylim(0, 1.08); ax.set_ylabel("test accuracy"); ax.set_title("CHAMP: the published protocol scores the same on random labels")
 plt.tight_layout(); plt.savefig(f"{FIG}/12_leakage_shuffled_labels.png", bbox_inches="tight"); plt.show()
@@ -169,7 +169,7 @@ for a, (name, lad) in zip(ax, [("CHAMP", lad_c), ("EAHAD", lad_e)]):
     a.bar(x + 0.2, lad["ROC-AUC"], 0.4, label="ROC-AUC", color="#2e86c1")
     a.plot(x, lad["Majority-class accuracy"], "k_", ms=22, mew=2, label="always-'no' accuracy")
     a.set_xticks(x, lab); a.set_ylim(0.4, 1.02); a.set_title(name); a.grid(axis="y", alpha=.3)
-ax[0].legend(fontsize=8, loc="lower left"); ax[0].set_ylabel("test score")
+ax[1].legend(fontsize=8, loc="upper right"); ax[0].set_ylabel("test score")
 plt.suptitle("Removing the leaks one at a time (A = published, A' = random labels)", y=1.02)
 plt.tight_layout(); plt.savefig(f"{FIG}/13_leakage_ladder.png", bbox_inches="tight"); plt.show()
 '''),

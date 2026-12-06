@@ -10,6 +10,19 @@ replacement FVIII. In 15–30 % of severe patients the immune system produces **
 the replacement FVIII. This project predicts, from a patient's **F8 variant** and **baseline clinical data**, whether an
 inhibitor is reported, and **explains every prediction with SHAP and LIME**.
 
+## Review-3 follow-up (December 2026)
+
+| Request (panel / guide) | Answer | Where |
+|---|---|---|
+| Baseline model first, then compare | The base paper's method (label-encoded inputs + over-sampling + random forest) re-implemented **without its leakage** and evaluated first | `src/models.py`, notebook 06 |
+| Better than the baseline **without the threshold** | No tuned threshold anywhere: every model decides with its own `predict()`; class weights in training replace the cut-off | notebook 06 |
+| "Ensembles of ensembles" | Single models only; the final model is **one CatBoost**. Averaging four tree ensembles was measured and adds nothing | notebook 06 §3 |
+| Proof of over-sampling / leakage in earlier research | Published pipeline re-run on the same CDC CHAMP file: 94.9 % reproduced, **95.2 % with randomly shuffled labels** | notebook 05, `src/literature.py` |
+| Train on all ~10,000 rows without cleaning | All 10,064 rows trained on; scored against all labels and against recorded outcomes | notebook 07, `src/full_data.py` |
+| Choose the model in the dashboard | Sidebar model selector (final, baseline, every single model, all-rows model, Review-3 model) | `app/app.py` |
+
+Full write-up with every number: [`docs/REVIEW3_FOLLOWUP.md`](docs/REVIEW3_FOLLOWUP.md).
+
 ## Data
 
 EAHAD / HADB F8 variant database supplement (Print et al., *Blood Vessels, Thrombosis & Hemostasis* 2025):
@@ -30,41 +43,63 @@ fitted on the training data of each fold only.
 
 ## Results (every test patient carries a variant the model never saw)
 
-| | ROC-AUC | PR-AUC (no-skill 0.168) | MCC | Balanced acc. | F1 |
-|---|---|---|---|---|---|
-| Baseline — CatBoost, original 24 inputs (5×5 CV) | 0.760 ± 0.042 | 0.445 | 0.312 | 0.663 | 0.422 |
-| **Final — 51 inputs + 4-model ensemble (5×5 CV)** | **0.768 ± 0.045** | **0.457** | **0.337** | **0.687** | **0.452** |
-| Final — held-out split, 505 unseen variants | 0.790 [0.739–0.835] | 0.469 | 0.335 | 0.705 | 0.455 |
-| Final — known-variant setting | 0.797 ± 0.017 | 0.493 | 0.366 | 0.703 | 0.479 |
+5 × 5 cross-validation grouped by variant, 4,962 reports; every model decides with its **own `predict()`** — no tuned
+threshold. Mean ± sd over 25 test folds (`results/tables/review4_model_comparison.csv`).
 
-* **Ablation:** genomic only 0.746, clinical only 0.695, fused **0.765** (fused better in 15/15 folds); position /
-  protein-structure features matter most; the ensemble ties LightGBM with the best Brier score.
-* **Literature protocol:** the published over-sampling protocol re-run on this data gives 94.0 % / AUC 0.985, but 65 % of
-  its test rows are copies of training rows; with the leakage removed it scores 79.8 % / 0.727.
-* **Explainability:** exact SHAP for the ensemble; genomic families 68 %, clinical 25 %, interactions 7 % of the
-  attribution; 5/5 published risk factors reproduced. LIME shares 2.75 of SHAP's top-5 inputs (chance 0.49) with
-  99.6 % direction agreement; removing the top-5 SHAP inputs moves the prediction 4× more than random inputs.
+| Model | ROC-AUC | PR-AUC (no-skill 0.168) | MCC | F1 | Balanced acc. | Sensitivity | Specificity | Accuracy |
+|---|---|---|---|---|---|---|---|---|
+| Majority class ("always no") | 0.500 | 0.168 | 0.000 | 0.000 | 0.500 | 0.000 | 1.000 | 0.832 |
+| **Baseline — published method, leak-free** | 0.722 ± 0.043 | 0.395 | 0.255 | 0.370 | 0.621 | 0.350 | 0.893 | 0.801 |
+| Logistic regression | 0.745 ± 0.042 | 0.435 | 0.329 | 0.433 | 0.658 | 0.414 | 0.901 | 0.820 |
+| Random forest | 0.761 ± 0.042 | 0.447 | 0.298 | 0.387 | 0.629 | 0.331 | 0.926 | 0.826 |
+| Extra trees | 0.746 ± 0.037 | 0.428 | 0.287 | 0.392 | 0.634 | 0.364 | 0.904 | 0.813 |
+| LightGBM | 0.767 ± 0.046 | 0.456 | 0.326 | 0.431 | 0.658 | 0.417 | 0.898 | 0.817 |
+| XGBoost | 0.768 ± 0.044 | 0.458 | 0.322 | 0.426 | 0.654 | 0.406 | 0.902 | 0.819 |
+| **CatBoost — final model** | **0.767 ± 0.041** | **0.456** | **0.328** | **0.425** | **0.651** | **0.388** | **0.914** | **0.826** |
+
+* **Final vs baseline:** CatBoost is better on every metric and wins 25/25 folds on ROC-AUC, PR-AUC, MCC, F1 and
+  balanced accuracy. Held-out split (979 reports, 505 unseen variants): ROC-AUC 0.782 vs 0.747, PR-AUC 0.469 vs 0.413,
+  MCC 0.313 vs 0.281, accuracy 0.814 vs 0.801.
+* **Ensemble of ensembles:** averaging RF + LightGBM + XGBoost + CatBoost gives ROC-AUC 0.770 but lower MCC and F1 than
+  CatBoost alone — no gain, so the final model is a single model.
+* **Leakage in the published result:** on CHAMP the published protocol scores 94.9 % (paper 97.37 %); with randomly
+  shuffled labels it scores 95.2 %; 99.8 % of inhibitor test rows are copies of training rows. With the leaks removed
+  the same method scores ROC-AUC ≈ 0.68 (CHAMP) / 0.70 (EAHAD).
+* **All 10,064 rows:** 5,102 of them have no recorded outcome (3,804 unreported, 1,289 gnomAD population controls) and
+  become "no inhibitor"; see notebook 07 for how that changes the scores.
+* **Ablation (notebook 04):** genomic only 0.746, clinical only 0.695, fused **0.765**; position / protein-structure
+  features matter most.
+* **Explainability:** every model is explained with SHAP (TreeSHAP in probability space; linear SHAP for logistic
+  regression) and LIME. Notebook 03's detailed analysis of the Review-3 ensemble: genomic families 68 %, clinical 25 %,
+  interactions 7 % of the attribution; 5/5 published risk factors reproduced; LIME shares 2.75 of SHAP's top-5 inputs.
 
 ## Repository layout
 
 ```
 notebooks/
   01_dataset_cleaning_and_feature_selection.ipynb      data audit and cleaning rules
-  02_model_improvement_and_literature_comparison.ipynb metric panel, bias–variance diagnosis, biology features +
-                                                       ensemble, before/after, literature comparison  (~27 min)
-  03_final_model_explainability_SHAP_LIME.ipynb         FINAL MODEL: held-out evaluation, SHAP, LIME, agreement,
-                                                       stability, faithfulness; saves the model and the datasets (~8 min)
-  04_ablation_study.ipynb                              data blocks, leave-one-family-out, models     (~18 min)
+  02_model_improvement_and_literature_comparison.ipynb metric panel, bias–variance diagnosis, biology features
+  03_final_model_explainability_SHAP_LIME.ipynb         Review-3 model: held-out evaluation, SHAP, LIME, faithfulness
+  04_ablation_study.ipynb                              data blocks, leave-one-family-out, models
+  05_literature_leakage_proof.ipynb                    proof of over-sampling / identifier / label leakage   (~3 min)
+  06_baseline_and_model_comparison.ipynb               baseline first, single models, no threshold, final model (~6 min)
+  07_all_10064_rows_without_cleaning.ipynb             training on every MMC3 row                            (~8 min)
 src/
-  pipeline.py   cleaning, biology reference tables, features, models, InhibitorEnsemble
-  explain.py    EnsembleShap (exact ensemble SHAP), LimeView (LIME with a 'missing' bin)
-  predict.py    load_final_model() / predict_patient()
-  diagrams.py   architecture, data-flow, evaluation, class, sequence and use-case diagrams
-app/app.py      Streamlit application: predict and explain one patient, global explanations, evaluation, data pipeline
-tests/          31 pytest tests (parsing, leakage rules, model, SHAP, LIME, saved model)
-data/           raw and processed datasets (see above)
-models/         final_inhibitor_ensemble.joblib (model + decision threshold 0.258 + SHAP background)
+  pipeline.py    cleaning, biology reference tables, features (51 inputs), Review-3 InhibitorEnsemble
+  models.py      single class-weighted models, LiteratureBaseline, 5x5 grouped evaluation
+  literature.py  CHAMP loader and the published protocol, one leak at a time
+  full_data.py   all 10,064 MMC3 rows with the literature labelling and a label_status column
+  explain.py     ModelShap (any single model), EnsembleShap (Review-3 model), LimeView
+  registry.py    the models the dashboard can choose from (models/app/)
+  predict.py     load_final_model() / predict_patient() for the Review-3 model
+  diagrams.py    architecture, data-flow, evaluation, class, sequence and use-case diagrams
+scripts/        build_05/06/07_*.py rebuild and run the notebooks; build_followup_doc.py writes docs/REVIEW3_FOLLOWUP.md
+app/app.py      Streamlit dashboard with a model selector
+tests/          pytest suite (parsing, leakage rules, models, SHAP, LIME, saved models)
+data/           raw (EAHAD mmc2/mmc3, CDC CHAMP 2022) and processed datasets
+models/         app/ = every dashboard model + registry.json; final_inhibitor_ensemble.joblib = Review-3 model
 results/        figures (PNG) and result tables (CSV/JSON) written by the notebooks
+docs/           REVIEW3_FOLLOWUP.md
 archive/        earlier modelling notebook
 ```
 
@@ -84,8 +119,15 @@ python -m pytest -q
 streamlit run app/app.py
 ```
 
-The app opens at `http://localhost:8501`. Notebooks run top to bottom from the `notebooks/` folder (02, then 03, then 04);
-notebook 03 re-creates `models/` and `data/processed/`. From Python:
+The app opens at `http://localhost:8501`; choose the model in the sidebar. Rebuild and re-run the Review-3 follow-up
+notebooks (06 must run before 07; it re-creates `models/app/`):
+
+```powershell
+cd scripts; python build_05_leakage.py; python build_06_baseline.py; python build_07_all_rows.py; python build_followup_doc.py
+```
+
+Notebooks 01–04 run top to bottom from the `notebooks/` folder; notebook 03 re-creates the Review-3 model and
+`data/processed/`. From Python (Review-3 model):
 
 ```python
 from src.predict import load_final_model, predict_patient
@@ -96,5 +138,6 @@ predict_patient(load_final_model(), raw_report_row)   # MMC3 + MMC2 columns of o
 
 * No treatment exposure, product type, treatment intensity or HLA data — the strongest known inhibitor drivers.
   12.3 % of reports share identical inputs with a report of the opposite outcome, so part of the error is irreducible.
+* Class-weighted models output a risk score, not a calibrated population probability.
 * SHAP and LIME explain the model, not causation.
 * Research decision-support only; not validated for clinical use.

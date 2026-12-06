@@ -1,0 +1,4 @@
+model,F1 (inhibitor class),F1 (no-inhibitor class),Macro F1,Weighted F1,Precision (inhibitor),Recall (inhibitor)
+Always 'no inhibitor',0.0 ± 0.0,0.908 ± 0.011,0.454 ± 0.005,0.755 ± 0.025,0.0 ± 0.0,0.0 ± 0.0
+Literature baseline (RF + ROS),0.37 ± 0.066,0.882 ± 0.012,0.626 ± 0.036,0.796 ± 0.019,0.398 ± 0.073,0.35 ± 0.071
+CatBoost,0.425 ± 0.057,0.897 ± 0.011,0.661 ± 0.028,0.818 ± 0.016,0.478 ± 0.05,0.388 ± 0.073

@@ -1,0 +1,7 @@
+F1 variant,CatBoost (final),Baseline,what it covers
+"F1, inhibitor class (headline)",0.42496729658867194,0.3699025487603377,"all patients, real prevalence"
+Macro F1,0.6610240113356696,0.6258958449171196,both classes count equally
+Weighted F1,0.8181195903076898,0.7962199651567999,dominated by 'no inhibitor'; always-'no' scores 0.76
+F1 at 50 % prevalence (expected),0.5275426547625974,0.48112326814352235,"balanced population, same model"
+"Selective F1, inhibitor class, 20 % coverage",0.6684766236144761,0.5919228889134821,only the 20 % most confident patients decided
+"Selective macro F1, 20 % coverage",0.7312571859653643,0.6774402455209787,only the 20 % most confident patients decided

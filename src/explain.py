@@ -112,6 +112,55 @@ class EnsembleShap:
         return exp
 
 
+class ModelShap:
+    """SHAP for ONE model (any model of src/models.py), over that model's own raw inputs.
+
+    Tree models (random forest, extra trees, LightGBM, XGBoost, CatBoost, the literature baseline's forest):
+    interventional TreeSHAP in probability space, so base value + contributions = the model's predicted score.
+    Logistic regression: exact linear SHAP in log-odds space (units = "log-odds").
+    """
+
+    def __init__(self, model, background):
+        from sklearn.linear_model import LogisticRegression
+        self.model, self.features = model, list(model.feature_names)
+        background = background[self.features]
+        if hasattr(model, "rf"):                                    # LiteratureBaseline: one column per raw input
+            self.encode, est = model.transform, model.rf
+            self.to_raw = np.eye(len(self.features))
+        else:
+            enc, est = model.pipe[:-1], model.pipe[-1]
+            self.encode = enc.transform
+            names = enc.get_feature_names_out()
+            self.to_raw = np.zeros((len(names), len(self.features)))
+            for i, n in enumerate(names):
+                self.to_raw[i, self.features.index(source_feature(n, model.cat_cols))] = 1.0
+        bg = self.encode(background)
+        if isinstance(est, LogisticRegression):
+            self.explainer, self.units = shap.LinearExplainer(est, bg), "log-odds"
+        else:
+            kw = dict(data=bg, feature_perturbation="interventional")
+            if not hasattr(est, "estimators_"):                     # sklearn forests already output probabilities
+                kw["model_output"] = "probability"
+            self.explainer, self.units = shap.TreeExplainer(est, **kw), "probability"
+        self.base_value = float(np.ravel(self.explainer.expected_value)[-1])
+
+    def __call__(self, X):
+        with _quiet_native_stderr():
+            sv = self.explainer.shap_values(self.encode(X[self.features]), **(
+                {} if self.units == "log-odds" else {"check_additivity": False}))
+        sv = sv[1] if isinstance(sv, list) else sv
+        sv = sv[..., 1] if np.ndim(sv) == 3 else sv
+        values = np.asarray(sv) @ self.to_raw
+        data = X[self.features].copy()
+        for c in self.model.cat_cols:
+            data[c] = np.nan
+        exp = shap.Explanation(values=values, base_values=np.full(len(X), self.base_value),
+                               data=data.to_numpy(dtype=float), feature_names=self.features)
+        exp.raw = X[self.features].reset_index(drop=True)
+        exp.units = self.units
+        return exp
+
+
 def row_explanation(exp, i, display_names=None):
     """Single-row Explanation whose data are the readable raw values (for waterfall plots)."""
     raw = exp.raw.iloc[i]

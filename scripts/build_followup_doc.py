@@ -22,6 +22,8 @@ lad_c = pd.read_csv(TAB / "leakage_ladder_champ.csv", index_col=0)
 lad_e = pd.read_csv(TAB / "leakage_ladder_eahad.csv", index_col=0)
 audit = pd.read_csv(TAB / "leakage_label_audit.csv", index_col=0)
 allr = pd.read_csv(TAB / "all_rows_per_fold.csv")
+f1rep = pd.read_csv(TAB / "f1_report.csv", index_col=0)
+f1rows = "\n".join(f"| {i} | {r.iloc[0]:.3f} | {r.iloc[1]:.3f} | {r.iloc[2]} |" for i, r in f1rep.iterrows())
 old = pd.read_csv(TAB / "per_fold_metrics.csv")
 old = old[old["model"].str.startswith("AFTER")][M].mean()            # Review-3 model, same 25 folds, tuned threshold
 
@@ -89,7 +91,8 @@ result tables written by notebooks 05–07 (`results/tables/`); nothing is typed
 | 3 | Panel: "**ensembles of ensembles**" | Each model is now one estimator; the final model is a single **{FINAL}**. Averaging four tree ensembles was measured and adds nothing | notebook 06 §3 |
 | 4 | **Proof of over-sampling / data leakage** in the earlier research | Published pipeline re-run on the same CDC CHAMP file, one leak removed at a time, plus a shuffled-label control | notebook 05, `src/literature.py` |
 | 5 | Train on the **whole ~10,000 rows without cleaning** | All 10,064 rows trained on with the literature labelling, scored against all labels and against recorded outcomes | notebook 07, `src/full_data.py` |
-| 6 | Dashboard: **choose the model** | Sidebar model selector: final model, baseline, every single model, the all-rows model and the Review-3 model; prediction, SHAP, LIME and a per-patient comparison of all models switch with it | `app/app.py`, `src/registry.py` |
+| 6 | F1 is low (0.45–0.60) — can it reach 0.85–0.90? | Every F1 variant computed and named; ceiling measured; selective prediction (refer uncertain patients) with coverage stated | notebook 08 |
+| 7 | Dashboard: **choose the model** | Sidebar model selector: final model, baseline, every single model, the all-rows model and the Review-3 model; prediction, SHAP, LIME and a per-patient comparison of all models switch with it | `app/app.py`, `src/registry.py` |
 
 ## 2. Baseline vs models — no tuned threshold
 
@@ -187,9 +190,18 @@ trained on recorded outcomes.
   **F1 {f(Ash['F1'])} with randomly shuffled labels** (section 4). An F1 that random labels also reach measures the
   copied rows, not the model.
 * The data limits it: 12.3 % of reports share identical inputs with a report of the opposite outcome, and treatment
-  exposure, product type and
-  HLA are not recorded anywhere public. F1 for the inhibitor class should therefore be compared against the baseline
-  and the always-"no" model (F1 0), not against leaky published figures.
+  exposure, product type and HLA are not recorded anywhere public. F1 for the inhibitor class should therefore be
+  compared against the baseline and the always-"no" model (F1 0), not against leaky published figures.
+
+Every F1 variant, final model vs baseline, same 25 folds (notebook 08). The higher values are legitimate only with
+their names and coverage attached:
+
+| F1 variant | {FINAL} (final) | Baseline | What it covers |
+|---|---|---|---|
+{f1rows}
+
+The final model beats the baseline on every variant. Even its 2 % most confident inhibitor predictions are only about
+77 % correct, so an inhibitor-class F1 of 0.85 across all patients is not reachable with this data.
 
 ## 7. Dashboard
 
@@ -205,6 +217,7 @@ comparing every model's decision on the same patient. New tabs: *Baseline vs mod
 python scripts/build_05_leakage.py      # notebook 05  (~3 min)
 python scripts/build_06_baseline.py     # notebook 06  (~10 min) - also saves models/app/
 python scripts/build_07_all_rows.py     # notebook 07  (~8 min)
+python scripts/build_08_f1.py           # notebook 08  (~3 min)
 python scripts/build_followup_doc.py    # this document
 python -m pytest -q
 streamlit run app/app.py

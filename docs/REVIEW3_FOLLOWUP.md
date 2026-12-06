@@ -15,7 +15,8 @@ result tables written by notebooks 05–07 (`results/tables/`); nothing is typed
 | 3 | Panel: "**ensembles of ensembles**" | Each model is now one estimator; the final model is a single **CatBoost**. Averaging four tree ensembles was measured and adds nothing | notebook 06 §3 |
 | 4 | **Proof of over-sampling / data leakage** in the earlier research | Published pipeline re-run on the same CDC CHAMP file, one leak removed at a time, plus a shuffled-label control | notebook 05, `src/literature.py` |
 | 5 | Train on the **whole ~10,000 rows without cleaning** | All 10,064 rows trained on with the literature labelling, scored against all labels and against recorded outcomes | notebook 07, `src/full_data.py` |
-| 6 | Dashboard: **choose the model** | Sidebar model selector: final model, baseline, every single model, the all-rows model and the Review-3 model; prediction, SHAP, LIME and a per-patient comparison of all models switch with it | `app/app.py`, `src/registry.py` |
+| 6 | F1 is low (0.45–0.60) — can it reach 0.85–0.90? | Every F1 variant computed and named; ceiling measured; selective prediction (refer uncertain patients) with coverage stated | notebook 08 |
+| 7 | Dashboard: **choose the model** | Sidebar model selector: final model, baseline, every single model, the all-rows model and the Review-3 model; prediction, SHAP, LIME and a per-patient comparison of all models switch with it | `app/app.py`, `src/registry.py` |
 
 ## 2. Baseline vs models — no tuned threshold
 
@@ -135,9 +136,23 @@ trained on recorded outcomes.
   **F1 0.954 with randomly shuffled labels** (section 4). An F1 that random labels also reach measures the
   copied rows, not the model.
 * The data limits it: 12.3 % of reports share identical inputs with a report of the opposite outcome, and treatment
-  exposure, product type and
-  HLA are not recorded anywhere public. F1 for the inhibitor class should therefore be compared against the baseline
-  and the always-"no" model (F1 0), not against leaky published figures.
+  exposure, product type and HLA are not recorded anywhere public. F1 for the inhibitor class should therefore be
+  compared against the baseline and the always-"no" model (F1 0), not against leaky published figures.
+
+Every F1 variant, final model vs baseline, same 25 folds (notebook 08). The higher values are legitimate only with
+their names and coverage attached:
+
+| F1 variant | CatBoost (final) | Baseline | What it covers |
+|---|---|---|---|
+| F1, inhibitor class (headline) | 0.425 | 0.370 | all patients, real prevalence |
+| Macro F1 | 0.661 | 0.626 | both classes count equally |
+| Weighted F1 | 0.818 | 0.796 | dominated by 'no inhibitor'; always-'no' scores 0.76 |
+| F1 at 50 % prevalence (expected) | 0.528 | 0.481 | balanced population, same model |
+| Selective F1, inhibitor class, 20 % coverage | 0.668 | 0.592 | only the 20 % most confident patients decided |
+| Selective macro F1, 20 % coverage | 0.731 | 0.677 | only the 20 % most confident patients decided |
+
+The final model beats the baseline on every variant. Even its 2 % most confident inhibitor predictions are only about
+77 % correct, so an inhibitor-class F1 of 0.85 across all patients is not reachable with this data.
 
 ## 7. Dashboard
 
@@ -153,6 +168,7 @@ comparing every model's decision on the same patient. New tabs: *Baseline vs mod
 python scripts/build_05_leakage.py      # notebook 05  (~3 min)
 python scripts/build_06_baseline.py     # notebook 06  (~10 min) - also saves models/app/
 python scripts/build_07_all_rows.py     # notebook 07  (~8 min)
+python scripts/build_08_f1.py           # notebook 08  (~3 min)
 python scripts/build_followup_doc.py    # this document
 python -m pytest -q
 streamlit run app/app.py

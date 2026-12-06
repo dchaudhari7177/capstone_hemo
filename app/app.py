@@ -278,6 +278,14 @@ with tab_cmp:
     show_fig("16_holdout_final_vs_baseline.png")
     st.subheader("Class-weight strength (replaces the tuned threshold)")
     show_fig("15_class_weight_sweep.png")
+    st.subheader("F1 score — every variant, reported honestly (notebook 08)")
+    st.markdown("**Inhibitor-class F1** is the clinically relevant one. Macro and weighted F1, F1 at another prevalence, "
+                "and selective F1 (only confident patients decided, the rest referred) are higher but answer different "
+                "questions, so each is shown with its name and coverage.")
+    t = table("f1_report.csv")
+    if t is not None:
+        st.dataframe(t.round(3), hide_index=True, width="stretch")
+    show_fig("19_f1_selective_prediction.png")
 
 # ---------------------------------------------------------------- tab 3
 with tab_leak:

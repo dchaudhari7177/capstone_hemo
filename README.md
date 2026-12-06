@@ -19,6 +19,7 @@ inhibitor is reported, and **explains every prediction with SHAP and LIME**.
 | "Ensembles of ensembles" | Single models only; the final model is **one CatBoost**. Averaging four tree ensembles was measured and adds nothing | notebook 06 §3 |
 | Proof of over-sampling / leakage in earlier research | Published pipeline re-run on the same CDC CHAMP file: 94.9 % reproduced, **95.2 % with randomly shuffled labels** | notebook 05, `src/literature.py` |
 | Train on all ~10,000 rows without cleaning | All 10,064 rows trained on; scored against all labels and against recorded outcomes | notebook 07, `src/full_data.py` |
+| F1 too low — can it reach 0.85–0.90? | Every F1 variant computed honestly: inhibitor-class 0.425 (baseline 0.370), macro 0.661, weighted 0.818, 0.668 on the 20 % most confident patients; 0.85+ for all patients is not reachable with this data | notebook 08 |
 | Choose the model in the dashboard | Sidebar model selector (final, baseline, every single model, all-rows model, Review-3 model) | `app/app.py` |
 
 Full write-up with every number: [`docs/REVIEW3_FOLLOWUP.md`](docs/REVIEW3_FOLLOWUP.md).
@@ -84,6 +85,7 @@ notebooks/
   05_literature_leakage_proof.ipynb                    proof of over-sampling / identifier / label leakage   (~3 min)
   06_baseline_and_model_comparison.ipynb               baseline first, single models, no threshold, final model (~6 min)
   07_all_10064_rows_without_cleaning.ipynb             training on every MMC3 row                            (~8 min)
+  08_honest_f1_analysis.ipynb                          every F1 variant, prevalence effect, selective prediction (~3 min)
 src/
   pipeline.py    cleaning, biology reference tables, features (51 inputs), Review-3 InhibitorEnsemble
   models.py      single class-weighted models, LiteratureBaseline, 5x5 grouped evaluation
@@ -93,7 +95,7 @@ src/
   registry.py    the models the dashboard can choose from (models/app/)
   predict.py     load_final_model() / predict_patient() for the Review-3 model
   diagrams.py    architecture, data-flow, evaluation, class, sequence and use-case diagrams
-scripts/        build_05/06/07_*.py rebuild and run the notebooks; build_followup_doc.py writes docs/REVIEW3_FOLLOWUP.md
+scripts/        build_05/06/07/08_*.py rebuild and run the notebooks; build_followup_doc.py writes docs/REVIEW3_FOLLOWUP.md
 app/app.py      Streamlit dashboard with a model selector
 tests/          pytest suite (parsing, leakage rules, models, SHAP, LIME, saved models)
 data/           raw (EAHAD mmc2/mmc3, CDC CHAMP 2022) and processed datasets
@@ -123,7 +125,7 @@ The app opens at `http://localhost:8501`; choose the model in the sidebar. Rebui
 notebooks (06 must run before 07; it re-creates `models/app/`):
 
 ```powershell
-cd scripts; python build_05_leakage.py; python build_06_baseline.py; python build_07_all_rows.py; python build_followup_doc.py
+cd scripts; python build_05_leakage.py; python build_06_baseline.py; python build_07_all_rows.py; python build_08_f1.py; python build_followup_doc.py
 ```
 
 Notebooks 01–04 run top to bottom from the `notebooks/` folder; notebook 03 re-creates the Review-3 model and

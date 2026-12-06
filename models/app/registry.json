@@ -1,0 +1,46 @@
+{
+  "final": "CatBoost",
+  "baseline": "Literature baseline (RF + ROS)",
+  "models": [
+    {
+      "name": "Literature baseline (RF + ROS)",
+      "file": "literature_baseline_rf_ros.joblib",
+      "role": "baseline"
+    },
+    {
+      "name": "Logistic regression",
+      "file": "logistic_regression.joblib",
+      "role": "comparison"
+    },
+    {
+      "name": "Random forest",
+      "file": "random_forest.joblib",
+      "role": "comparison"
+    },
+    {
+      "name": "Extra trees",
+      "file": "extra_trees.joblib",
+      "role": "comparison"
+    },
+    {
+      "name": "LightGBM",
+      "file": "lightgbm.joblib",
+      "role": "comparison"
+    },
+    {
+      "name": "XGBoost",
+      "file": "xgboost.joblib",
+      "role": "comparison"
+    },
+    {
+      "name": "CatBoost",
+      "file": "catboost.joblib",
+      "role": "final"
+    },
+    {
+      "name": "CatBoost - all 10,064 rows (unknown = no)",
+      "file": "catboost_all_10_064_rows_unknown_no.joblib",
+      "role": "all_rows"
+    }
+  ]
+}

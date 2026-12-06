@@ -1,0 +1,6 @@
+,Accuracy,ROC-AUC,Protocol
+Paper (Singh & Singh 2025),0.9737,,published
+Published protocol re-run on CHAMP,0.9487071977638015,0.9922750712974177,"ROS before split, unknown = no, identifiers"
+"Same, RANDOM labels",0.9515024458420684,0.9939705824901356,nothing to learn - pure leakage
+"Same method, leaks removed (CHAMP)",0.6613043478260869,0.6790022448015123,"split first, ROS on train only, no identifiers, recorded labels"
+"Same method, leaks removed (EAHAD, grouped)",0.7939686741542582,0.7005882252060361,+ variant-grouped split = notebook 06 baseline

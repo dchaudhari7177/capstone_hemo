@@ -106,9 +106,9 @@ with tab_pred:
             c1, c2 = st.columns(2)
             for i, (col, label, kind) in enumerate(EDITABLE):
                 box = c1 if i % 2 == 0 else c2
-                current = str(base[col]) if pd.notna(base[col]) else ""
+                current = str(base[col]).strip() if pd.notna(base[col]) else ""
                 if kind == "choice":
-                    opts = sorted(set(df[col].dropna().astype(str)) - {""})
+                    opts = sorted(set(df[col].dropna().astype(str).str.strip()) - {""})
                     values[col] = box.selectbox(label, opts, index=opts.index(current) if current in opts else 0, key=f"{col}_{idx}")
                 else:
                     values[col] = box.text_input(label, current, key=f"{col}_{idx}")

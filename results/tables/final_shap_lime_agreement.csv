@@ -1,0 +1,6 @@
+,0
+mean shared inputs in SHAP and LIME top 5,2.05
+chance level,0.49019607843137253
+patients with >= 3 shared,0.21666666666666667
+direction agreement on SHAP's top 5,0.98
+rank correlation of |attribution|,0.46218250377073905

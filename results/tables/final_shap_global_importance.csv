@@ -1,0 +1,52 @@
+,mean_abs_shap,family
+log_fviii_activity,0.029067458314118475,Clinical phenotype
+severity,0.017544853159859687,Clinical phenotype
+cdna_position,0.017352085962906737,Position / protein structure
+aa_ref,0.01689479197794539,Nucleotide / residue chemistry
+exon_intron_number,0.015324673553198909,Position / protein structure
+log_epitope_distance,0.01434192986571706,Position / protein structure
+severity_ordinal,0.01362731332671112,Clinical phenotype
+null_x_severe,0.01258811036790769,Genotype x clinical
+fviii_activity_kind,0.011276103467308495,Clinical phenotype
+functional_site_distance,0.009957432782909597,Position / protein structure
+mut_type,0.009515655960865418,Variant class
+delta_volume,0.009247391565197305,Nucleotide / residue chemistry
+fviii_measured,0.009069358697967374,Clinical phenotype
+domain,0.008936852457947935,Position / protein structure
+effect_x_domain,0.008824613594982697,Position / protein structure
+grantham,0.008544308385080995,Nucleotide / residue chemistry
+is_null_variant,0.007892945742382949,Variant class
+delta_polarity,0.007857964922291185,Nucleotide / residue chemistry
+relative_pos,0.007785330279189439,Position / protein structure
+blosum62,0.007642450691583786,Nucleotide / residue chemistry
+epitope_distance,0.007454121998596754,Position / protein structure
+nt_change,0.0069545824622062,Nucleotide / residue chemistry
+truncation_fraction,0.00661947747640212,Variant class
+fviii_antigen_kind,0.005633446133059707,Clinical phenotype
+aa_position,0.0050433264158572305,Position / protein structure
+effect,0.005025232564047574,Variant class
+aa_alt_class,0.005000233187943964,Variant class
+cys_lost,0.004790862833685842,Nucleotide / residue chemistry
+cys_gained,0.004788512799303159,Nucleotide / residue chemistry
+ref_codon_has_cpg,0.004642777356600315,Nucleotide / residue chemistry
+aromatic_change,0.004503157585090396,Nucleotide / residue chemistry
+hydropathy_change,0.004162915780297923,Nucleotide / residue chemistry
+arg_lost,0.004098702342750863,Nucleotide / residue chemistry
+is_light_chain,0.003887481280914377,Position / protein structure
+charge_change,0.0036247836580567128,Nucleotide / residue chemistry
+is_transition,0.003499530765354925,Nucleotide / residue chemistry
+effect_x_severity,0.003393971083264518,Genotype x clinical
+pro_gly_involved,0.003259017879578035,Nucleotide / residue chemistry
+log_fviii_antigen,0.0032366330816533434,Clinical phenotype
+nmd_escape,0.0027552870105135344,Variant class
+log_n_bp,0.0027458276959418126,Variant class
+missense_x_mild,0.002168519646492222,Genotype x clinical
+fviii_below_1,0.002050471202483008,Clinical phenotype
+location,0.0015957396794806877,Variant class
+missense_x_A2,0.0013692797240888615,Position / protein structure
+in_epitope,0.0013503167196467882,Position / protein structure
+cpg_signature,0.0010277182975166417,Nucleotide / residue chemistry
+crm_type,0.000957605454668639,Clinical phenotype
+is_exon14_B_domain,0.0008956488402048086,Position / protein structure
+missense_x_C_domain,0.0007637909047178844,Position / protein structure
+is_large_deletion,0.0002853974742112849,Variant class

@@ -1,0 +1,9 @@
+,A: correct high-risk,B: correct low-risk,C: missed inhibitor,D: false alarm
+cDNA variant,NULL,c.589G>C,c.7035C>G,c.788-?_7056+?del
+effect,Large Deletion,Missense,Missense,Large Deletion
+domain,Multiple Domains,A1,C2,Multiple Domains
+severity,Severe,Mild,Severe,Severe
+FVIII activity (%),NULL,19,<1,<1
+actual,inhibitor,no,inhibitor,no
+risk score,0.921,0.005,0.029,0.879
+model decision,inhibitor,no,no,inhibitor

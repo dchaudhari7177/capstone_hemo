@@ -1,0 +1,7 @@
+,folds where the final CatBoost is better
+Paper pipeline: CatBoost,"5/5 AUC, 4/5 MCC"
+Paper pipeline: Gradient boosting,"5/5 AUC, 5/5 MCC"
+Paper pipeline: LightGBM,"5/5 AUC, 5/5 MCC"
+Paper pipeline: Logistic regression,"5/5 AUC, 4/5 MCC"
+Paper pipeline: Random forest,"5/5 AUC, 4/5 MCC"
+Paper pipeline: XGBoost,"4/5 AUC, 4/5 MCC"
